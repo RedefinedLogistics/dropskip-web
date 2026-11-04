@@ -31,7 +31,7 @@ const team = [
     width: 800,
     height: 800,
     linkedin: "https://www.linkedin.com/in/kevin-nohl-92518144/",
-    bio: "Kevin brings 20+ years running complex global supply chain operations — led integration partnership at Pipe17, SVP of Global Supply Chain at Aterian, and leadership roles across Rent the Runway, Bed Bath & Beyond and Amazon.",
+    bio: "Kevin brings 20+ years building and operating best in class global supply chains for direct to consumer brands and marketplaces. Past leadership roles include Aterian, Bed Bath & Beyond, Amazon, and Microsoft.",
   },
   {
     name: "Surajbhan Satpathy",
