@@ -110,40 +110,45 @@ export default async function BlogDetailPage({ params }) {
           )}
         </figure>
 
-        <div className="post-body">
-          {blog.body.map((block, index) => {
-            if (block.type === "h2") {
+        {blog.html ? (
+          // CKEditor HTML from Strapi, sanitised in src/lib/blog-html.js.
+          <div className="post-body post-rich" dangerouslySetInnerHTML={{ __html: blog.html }} />
+        ) : (
+          <div className="post-body">
+            {blog.body.map((block, index) => {
+              if (block.type === "h2") {
+                return (
+                  <h2 key={index}>
+                    <RichText nodes={block.content} />
+                  </h2>
+                );
+              }
+              if (block.type === "h3") {
+                return (
+                  <h3 key={index}>
+                    <RichText nodes={block.content} />
+                  </h3>
+                );
+              }
+              if (block.type === "list") {
+                return (
+                  <ul key={index}>
+                    {block.items.map((item, itemIndex) => (
+                      <li key={itemIndex}>
+                        <RichText nodes={item} />
+                      </li>
+                    ))}
+                  </ul>
+                );
+              }
               return (
-                <h2 key={index}>
+                <p key={index}>
                   <RichText nodes={block.content} />
-                </h2>
+                </p>
               );
-            }
-            if (block.type === "h3") {
-              return (
-                <h3 key={index}>
-                  <RichText nodes={block.content} />
-                </h3>
-              );
-            }
-            if (block.type === "list") {
-              return (
-                <ul key={index}>
-                  {block.items.map((item, itemIndex) => (
-                    <li key={itemIndex}>
-                      <RichText nodes={item} />
-                    </li>
-                  ))}
-                </ul>
-              );
-            }
-            return (
-              <p key={index}>
-                <RichText nodes={block.content} />
-              </p>
-            );
-          })}
-        </div>
+            })}
+          </div>
+        )}
 
         {blog.tags.length > 0 && (
           <div className="post-tags">

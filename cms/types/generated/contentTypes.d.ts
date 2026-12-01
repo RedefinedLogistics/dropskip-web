@@ -460,7 +460,14 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 120;
       }>;
-    content: Schema.Attribute.Blocks & Schema.Attribute.Required;
+    body: Schema.Attribute.RichText &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'blog';
+        }
+      >;
+    content: Schema.Attribute.Blocks;
     cover: Schema.Attribute.Enumeration<['trend', 'network', 'bars']> &
       Schema.Attribute.DefaultTo<'trend'>;
     createdAt: Schema.Attribute.DateTime;

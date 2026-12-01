@@ -15,12 +15,14 @@
     "upgrade:dry": "npx @strapi/upgrade latest --dry"
   },
   "dependencies": {
+    "@_sh/strapi-plugin-ckeditor": "^8.0.0",
     "@aws-sdk/client-sesv2": "^3.1135.0",
     "@strapi/database": "5.54.0",
     "@strapi/plugin-cloud": "5.54.0",
     "@strapi/plugin-users-permissions": "5.54.0",
     "@strapi/strapi": "5.54.0",
     "better-sqlite3": "12.8.0",
+    "ckeditor5": "~48.4.0",
     "pg": "^8.23.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",

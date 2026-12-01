@@ -32,7 +32,14 @@
     },
     "content": {
       "type": "blocks",
-      "required": true
+      "required": false
+    },
+    "body": {
+      "type": "customField",
+      "customField": "plugin::ckeditor5.CKEditor",
+      "options": {
+        "preset": "blog"
+      }
     },
     "author": {
       "type": "string",

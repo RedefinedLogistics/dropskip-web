@@ -7,6 +7,7 @@
  */
 
 import { asset } from "./asset";
+import { renderBlogHtml } from "./blog-html";
 
 const STRAPI_URL = process.env.STRAPI_URL?.replace(/\/$/, "");
 const STRAPI_TOKEN = process.env.STRAPI_TOKEN;
@@ -158,7 +159,10 @@ function openingOf(body, limit = 160) {
       ?.content.map((node) => node.text ?? "")
       .join("")
       .trim() ?? "";
+  return trimOpening(text, limit);
+}
 
+function trimOpening(text, limit = 160) {
   if (text.length <= limit) return text;
   // Cut on a word boundary rather than mid-word.
   return `${text.slice(0, text.lastIndexOf(" ", limit)).trim()}\u2026`;
@@ -169,7 +173,12 @@ function normalise(entry) {
   // Strapi 5 returns fields flat; Strapi 4 nests them under `attributes`.
   const a = entry.attributes ?? entry;
   const image = a.featuredImage?.data?.attributes ?? a.featuredImage ?? null;
-  const body = fromStrapiBlocks(a.content);
+
+  // The CKEditor `body` (HTML) is the article. A post that has none yet, i.e.
+  // one not run through cms/scripts/migrate-blog-content-to-html.js, still
+  // renders from the old Blocks `content`.
+  const rich = typeof a.body === "string" && a.body.trim() ? renderBlogHtml(a.body) : null;
+  const body = rich ? [] : fromStrapiBlocks(a.content);
 
   return {
     slug: a.slug,
@@ -183,7 +192,7 @@ function normalise(entry) {
       .map((tag) => tag.trim())
       .filter(Boolean),
     seoTitle: a.seoTitle || a.title,
-    seoDescription: a.seoDescription || openingOf(body),
+    seoDescription: a.seoDescription || (rich ? trimOpening(rich.text) : openingOf(body)),
     image: image?.url
       ? {
           url: mediaUrl(image.url),
@@ -193,6 +202,7 @@ function normalise(entry) {
         }
       : null,
     body,
+    html: rich?.html ?? null,
   };
 }
 

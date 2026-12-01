@@ -541,6 +541,253 @@
   background: var(--orange);
 }
 
+/* ------------------------------------------------ CKEditor article body --
+   Posts written in the Strapi CKEditor field arrive as HTML (sanitised and
+   reshaped in src/lib/blog-html.js). Paragraphs, headings, links and bullet
+   lists use the .post-body rules above; these cover what that editor adds:
+   numbered lists, quotes, alignment, images, tables and videos. */
+
+/* Holds floated images inside the article, and long URLs inside the column. */
+.post-rich {
+  display: flow-root;
+  overflow-wrap: break-word;
+}
+
+.post-rich h2,
+.post-rich h3 {
+  clear: both;
+}
+
+.post-rich u {
+  text-underline-offset: 3px;
+}
+
+.post-rich ol {
+  margin: 0 0 24px;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: post-ol;
+  display: grid;
+  gap: 10px;
+}
+
+.post-rich ol > li {
+  counter-increment: post-ol;
+  padding-left: 30px;
+}
+
+.post-rich ol > li::before {
+  content: counter(post-ol) ".";
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--orange-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A list inside a list item sits under its item, not 24px below it. */
+.post-rich li > ul,
+.post-rich li > ol {
+  margin: 10px 0 0;
+}
+
+.post-rich blockquote {
+  margin: 32px 0;
+  padding: 4px 0 4px 22px;
+  border-left: 3px solid var(--orange);
+}
+
+.post-rich blockquote p {
+  margin-bottom: 12px;
+  color: var(--t-heading);
+  font-size: 1.16rem;
+  font-style: italic;
+}
+
+.post-rich blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.post-rich hr {
+  margin: 40px 0;
+  border: 0;
+  border-top: 1px solid var(--b-line);
+}
+
+.post-rich pre {
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--b-line);
+  border-radius: 12px;
+  background: var(--s-soft);
+}
+
+.post-rich pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.post-rich .text-left {
+  text-align: left;
+}
+.post-rich .text-center {
+  text-align: center;
+}
+.post-rich .text-right {
+  text-align: right;
+}
+.post-rich .text-justify {
+  text-align: justify;
+}
+
+/* Images: never wider than the column, always in proportion. */
+.post-rich img {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-rich figure {
+  margin: 32px 0;
+}
+
+.post-rich figure.image {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.post-rich figure.image img {
+  display: block;
+  margin-inline: auto;
+  border-radius: 12px;
+}
+
+/* Resized in the editor (style="width:50%"): the figure sets the width and
+   the picture fills it. Full width again on phones. */
+.post-rich figure.image_resized img {
+  width: 100%;
+}
+
+.post-rich figure.image-style-block-align-left {
+  margin-left: 0;
+}
+
+.post-rich figure.image-style-block-align-right {
+  margin-right: 0;
+}
+
+/* Text wraps around these on wider screens. */
+.post-rich figure.image-style-align-left,
+.post-rich figure.image-style-align-right {
+  max-width: 50%;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+.post-rich figure.image-style-align-left {
+  float: left;
+  margin-right: 28px;
+  margin-left: 0;
+}
+
+.post-rich figure.image-style-align-right {
+  float: right;
+  margin-left: 28px;
+  margin-right: 0;
+}
+
+.post-rich figcaption {
+  margin-top: 10px;
+  color: var(--t-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Tables: the rounded frame scrolls sideways when the table is wider than the
+   column, so the page itself never does. */
+.post-rich .post-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--b-line);
+  border-radius: 12px;
+}
+
+.post-rich .post-table-scroll:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.post-rich table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--t-body);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.post-rich th,
+.post-rich td {
+  min-width: 8.5rem;
+  padding: 12px 16px;
+  border-right: 1px solid var(--b-line);
+  border-bottom: 1px solid var(--b-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.post-rich th:last-child,
+.post-rich td:last-child {
+  border-right: 0;
+}
+
+.post-rich tr:last-child > th,
+.post-rich tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* Header rows and header columns alike. */
+.post-rich th {
+  background: var(--s-soft);
+  color: var(--t-heading);
+  font-weight: 700;
+}
+
+.post-rich td p,
+.post-rich th p {
+  margin: 0 0 8px;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.post-rich td p:last-child,
+.post-rich th p:last-child {
+  margin-bottom: 0;
+}
+
+/* Videos: 16:9 at any width. */
+.post-rich .post-embed-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+
+.post-rich .post-embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 .post-tags {
   display: flex;
   flex-wrap: wrap;
@@ -625,6 +872,29 @@
 
   .post-body > p:first-child {
     font-size: 1.16rem;
+  }
+
+  /* No text wrapping beside images on a phone: too little room either side. */
+  .post-rich figure.image-style-align-left,
+  .post-rich figure.image-style-align-right {
+    float: none;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  /* Resized images use the full width on a phone. */
+  .post-rich figure.image_resized {
+    width: auto !important;
+  }
+
+  .post-rich figure {
+    margin: 26px 0;
+  }
+
+  .post-rich th,
+  .post-rich td {
+    min-width: 7.5rem;
+    padding: 10px 12px;
   }
 
   .reading-progress {
