@@ -272,9 +272,11 @@ const PURIFY_CONFIG = {
 };
 
 /**
- * Returns { html, text } for a post's CKEditor HTML: `html` safe to render
- * with dangerouslySetInnerHTML, and `text` the opening paragraph's plain text
- * (used for the search description when a post has none of its own).
+ * Returns { html, text, fullText } for a post's CKEditor HTML: `html` safe to
+ * render with dangerouslySetInnerHTML, `text` the opening paragraph's plain
+ * text (used for the search description when a post has none of its own), and
+ * `fullText` all of its text (used to tell whether `body` already repeats the
+ * old `content`).
  */
 export function renderBlogHtml(raw) {
   const root = DOMPurify.sanitize(String(raw ?? ""), PURIFY_CONFIG);
@@ -292,5 +294,6 @@ export function renderBlogHtml(raw) {
   return {
     html: root.innerHTML.trim(),
     text: firstParagraph?.textContent.replace(/\s+/g, " ").trim() ?? "",
+    fullText: root.textContent.replace(/\s+/g, " ").trim(),
   };
 }

@@ -110,10 +110,9 @@ export default async function BlogDetailPage({ params }) {
           )}
         </figure>
 
-        {blog.html ? (
-          // CKEditor HTML from Strapi, sanitised in src/lib/blog-html.js.
-          <div className="post-body post-rich" dangerouslySetInnerHTML={{ __html: blog.html }} />
-        ) : (
+        {/* The old Blocks `content` first, then the CKEditor `body` (see normalise()
+            in src/lib/strapi.js); a post may have either or both. */}
+        {blog.body.length > 0 && (
           <div className="post-body">
             {blog.body.map((block, index) => {
               if (block.type === "h2") {
@@ -148,6 +147,10 @@ export default async function BlogDetailPage({ params }) {
               );
             })}
           </div>
+        )}
+        {blog.html && (
+          // CKEditor HTML from Strapi, sanitised in src/lib/blog-html.js.
+          <div className="post-body post-rich" dangerouslySetInnerHTML={{ __html: blog.html }} />
         )}
 
         {blog.tags.length > 0 && (

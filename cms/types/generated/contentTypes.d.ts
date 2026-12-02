@@ -461,6 +461,7 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
         maxLength: 120;
       }>;
     body: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
       Schema.Attribute.CustomField<
         'plugin::ckeditor5.CKEditor',
         {

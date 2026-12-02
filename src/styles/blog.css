@@ -479,6 +479,23 @@
   margin-top: 0;
 }
 
+/* The CKEditor body after the old content continues the same article: no
+   second gap above it and no second lead paragraph. */
+.post-body + .post-body {
+  padding-top: 0;
+}
+
+.post-body + .post-body > p:first-child {
+  margin-bottom: 24px;
+  color: var(--t-body);
+  font-size: 1.11rem;
+  line-height: 1.78;
+}
+
+.post-body + .post-body > h2:first-child {
+  margin-top: 44px;
+}
+
 .post-body h3 {
   margin: 32px 0 12px;
   color: var(--t-heading);
@@ -553,9 +570,26 @@
   overflow-wrap: break-word;
 }
 
+.post-rich h1,
 .post-rich h2,
 .post-rich h3 {
   clear: both;
+}
+
+/* Heading 1 inside the article: one step above a section heading, and well
+   below the post title, which stays the page's main heading. */
+.post-rich h1 {
+  margin: 52px 0 18px;
+  color: var(--t-heading);
+  font-size: clamp(22px, calc(19.4px + 0.72vw), 29px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.post-rich > h1:first-child {
+  margin-top: 0;
 }
 
 .post-rich u {
@@ -686,7 +720,9 @@
 .post-rich figure.image-style-align-right {
   max-width: 50%;
   margin-top: 6px;
-  margin-bottom: 16px;
+  /* Also the gap above a heading that clears the image: a cleared heading's
+     own top margin is absorbed by the clearance. */
+  margin-bottom: 28px;
 }
 
 .post-rich figure.image-style-align-left {
@@ -874,6 +910,10 @@
     font-size: 1.16rem;
   }
 
+  .post-body + .post-body > p:first-child {
+    font-size: 1.06rem;
+  }
+
   /* No text wrapping beside images on a phone: too little room either side. */
   .post-rich figure.image-style-align-left,
   .post-rich figure.image-style-align-right {
@@ -891,9 +931,18 @@
     margin: 26px 0;
   }
 
+  /* The table scrolls sideways here anyway, so let each column take the width
+     its text needs (up to a limit) instead of squeezing a long column to a
+     word per line and making every row very tall. */
+  .post-rich table {
+    width: max-content;
+    min-width: 100%;
+  }
+
   .post-rich th,
   .post-rich td {
     min-width: 7.5rem;
+    max-width: 15rem;
     padding: 10px 12px;
   }
 

@@ -6,7 +6,9 @@
  * styles (src/lib/blog-html.js and src/styles/blog.css), so nothing an editor
  * can make here is silently dropped on the site:
  *
- *  - Headings are H2 and H3 only. The post title is the page's H1.
+ *  - Headings 1-3. The post title is already the page's <h1>, so Heading 1
+ *    inside the article is best kept for rare, top-level breaks; Heading 2
+ *    is the usual section heading.
  *  - Text alignment is saved as classes (text-left, ...), not inline styles,
  *    so the site keeps control of how it looks.
  *  - Tables: header rows and columns, insert/remove rows and columns, merge
@@ -127,8 +129,9 @@ const blogPreset = {
     heading: {
       options: [
         { model: "paragraph", title: "Paragraph", class: "ck-heading_paragraph" },
-        { model: "heading2", view: "h2", title: "Heading", class: "ck-heading_heading2" },
-        { model: "heading3", view: "h3", title: "Subheading", class: "ck-heading_heading3" },
+        { model: "heading1", view: "h1", title: "Heading 1", class: "ck-heading_heading1" },
+        { model: "heading2", view: "h2", title: "Heading 2", class: "ck-heading_heading2" },
+        { model: "heading3", view: "h3", title: "Heading 3", class: "ck-heading_heading3" },
       ],
     },
     alignment: {

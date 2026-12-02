@@ -168,17 +168,44 @@ function trimOpening(text, limit = 160) {
   return `${text.slice(0, text.lastIndexOf(" ", limit)).trim()}\u2026`;
 }
 
+const plainText = (nodes) =>
+  nodes
+    .map((node) => node.text ?? "")
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+/**
+ * True when the CKEditor text already includes the old content's paragraphs,
+ * i.e. `body` is a converted or copied version of `content`, not an addition.
+ */
+function bodyRepeatsContent(bodyText, blocks) {
+  const paragraphs = blocks
+    .filter((block) => block.type === "p")
+    .map((block) => plainText(block.content))
+    .filter(Boolean)
+    .slice(0, 3);
+  if (!paragraphs.length) return false;
+  const haystack = bodyText.toLowerCase();
+  return paragraphs.every((text) => haystack.includes(text));
+}
+
 /** One Strapi entry -> the post shape the existing components expect. */
 function normalise(entry) {
   // Strapi 5 returns fields flat; Strapi 4 nests them under `attributes`.
   const a = entry.attributes ?? entry;
   const image = a.featuredImage?.data?.attributes ?? a.featuredImage ?? null;
 
-  // The CKEditor `body` (HTML) is the article. A post that has none yet, i.e.
-  // one not run through cms/scripts/migrate-blog-content-to-html.js, still
-  // renders from the old Blocks `content`.
+  // The article is the old Blocks `content` followed by the CKEditor `body`
+  // (HTML), so either field can be used alone or both together, e.g. text in
+  // `content` and a video added in `body`. The exception is a `body` that
+  // already contains the `content` text (a post converted by
+  // cms/scripts/migrate-blog-content-to-html.js, or text copied across): then
+  // `content` is skipped so the article does not appear twice.
   const rich = typeof a.body === "string" && a.body.trim() ? renderBlogHtml(a.body) : null;
-  const body = rich ? [] : fromStrapiBlocks(a.content);
+  const blocks = fromStrapiBlocks(a.content);
+  const body = rich && bodyRepeatsContent(rich.fullText, blocks) ? [] : blocks;
 
   return {
     slug: a.slug,
@@ -192,7 +219,7 @@ function normalise(entry) {
       .map((tag) => tag.trim())
       .filter(Boolean),
     seoTitle: a.seoTitle || a.title,
-    seoDescription: a.seoDescription || (rich ? trimOpening(rich.text) : openingOf(body)),
+    seoDescription: a.seoDescription || openingOf(body) || trimOpening(rich?.text ?? ""),
     image: image?.url
       ? {
           url: mediaUrl(image.url),

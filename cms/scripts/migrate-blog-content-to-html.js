@@ -2,14 +2,18 @@
 "use strict";
 
 /**
- * Copies every blog post's old Blocks `content` into the new CKEditor `body`
- * field as HTML.
+ * Copies every blog post's old Blocks `content` into the CKEditor `body` field
+ * as HTML, so `body` holds the whole article and is the one place to edit it.
  *
  * Safe by design:
  *  - Dry run unless --apply is given: prints what it would do, writes nothing.
  *  - `content` is never modified or removed; only `body` is written.
- *  - Posts whose `body` already has HTML are skipped (pass --overwrite to
- *    regenerate them from `content`, e.g. after fixing the converter).
+ *  - A post whose `body` already contains the `content` text is skipped.
+ *  - A post whose `body` holds something else (e.g. a video added below the
+ *    old text) gets the converted text first and its existing `body` after
+ *    it, exactly as the website showed the two fields. Nothing is dropped.
+ *  - --overwrite regenerates `body` from `content` alone, discarding what is
+ *    in `body`; only for re-running after fixing the converter.
  *  - Draft and published rows of a post are converted separately, each from
  *    its own `content`, and written directly. Nothing is published, and a
  *    draft with unpublished edits stays an unpublished draft.
@@ -163,6 +167,32 @@ function blocksToHtml(blocks) {
   return { html: parts.filter(Boolean).join("\n"), counts };
 }
 
+/**
+ * True when `body` already contains the text of the first few paragraphs of
+ * `content`, i.e. the post was converted (or the text copied across) before.
+ * The same test the website uses (bodyRepeatsContent in src/lib/strapi.js).
+ */
+function bodyIncludesContent(bodyHtml, blocks) {
+  const normalise = (text) => text.replace(/\s+/g, " ").trim().toLowerCase();
+  const decode = (text) =>
+    text
+      .replace(/&nbsp;/g, " ")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+  const bodyText = normalise(decode(bodyHtml.replace(/<[^>]*>/g, " ")));
+  const paragraphs = blocks
+    // Bold one-liners become <h2> without their trailing colon, so only real
+    // paragraphs are compared.
+    .filter((block) => block.type === "paragraph" && !pseudoHeadingText(block.children))
+    .map((block) => normalise((block.children ?? []).map((child) => child.text ?? "").join("")))
+    .filter(Boolean)
+    .slice(0, 3);
+  return paragraphs.length > 0 && paragraphs.every((text) => bodyText.includes(text));
+}
+
 /* ------------------------------------------------------------- runner ---- */
 
 function parseContent(value) {
@@ -209,16 +239,10 @@ async function main() {
     if (APPLY) backupSqlite(app);
     if (PREVIEW_DIR) fs.mkdirSync(PREVIEW_DIR, { recursive: true });
 
-    const summary = { converted: 0, skippedHasBody: 0, skippedNoContent: 0 };
+    const summary = { converted: 0, merged: 0, skippedHasBody: 0, skippedNoContent: 0 };
 
     for (const row of rows) {
       const label = `#${row.id} ${row.publishedAt ? "published" : "draft    "} ${row.slug}`;
-
-      if (row.body && String(row.body).trim() && !OVERWRITE) {
-        summary.skippedHasBody += 1;
-        console.log(`skip  ${label}  (body already set)`);
-        continue;
-      }
 
       const blocks = parseContent(row.content);
       if (!blocks || !blocks.length) {
@@ -227,11 +251,26 @@ async function main() {
         continue;
       }
 
-      const { html, counts } = blocksToHtml(blocks);
-      const detail = Object.entries(counts)
+      const existing = row.body && String(row.body).trim() ? String(row.body).trim() : "";
+      if (existing && !OVERWRITE && bodyIncludesContent(existing, blocks)) {
+        summary.skippedHasBody += 1;
+        console.log(`skip  ${label}  (body already contains the content)`);
+        continue;
+      }
+
+      const converted = blocksToHtml(blocks);
+      // A body that holds only additions (e.g. a video added after the text in
+      // `content`) is kept, after the converted text: the article reads as it
+      // did on the site, where `content` was shown first and `body` below it.
+      const html = existing && !OVERWRITE ? `${converted.html}\n${existing}` : converted.html;
+      const detail = Object.entries(converted.counts)
         .map(([key, n]) => `${n} ${key}`)
         .join(", ");
-      console.log(`${APPLY ? "write" : "would"} ${label}  ${blocks.length} blocks -> ${html.length} chars HTML  [${detail}]`);
+      const merged = existing && !OVERWRITE ? `, kept existing body (${existing.length} chars) after it` : "";
+      if (merged) summary.merged += 1;
+      console.log(
+        `${APPLY ? "write" : "would"} ${label}  ${blocks.length} blocks -> ${converted.html.length} chars HTML${merged}  [${detail}]`,
+      );
 
       if (PREVIEW_DIR) {
         const name = `${row.slug}.${row.publishedAt ? "published" : "draft"}.html`;
@@ -245,8 +284,9 @@ async function main() {
     }
 
     console.log(
-      `\n${APPLY ? "Converted" : "Would convert"}: ${summary.converted}, ` +
-        `skipped (body already set): ${summary.skippedHasBody}, ` +
+      `\n${APPLY ? "Converted" : "Would convert"}: ${summary.converted} ` +
+        `(of which merged with an existing body: ${summary.merged}), ` +
+        `skipped (body already contains the content): ${summary.skippedHasBody}, ` +
         `skipped (no content): ${summary.skippedNoContent}.`,
     );
     if (!APPLY) console.log("Nothing was written. Re-run with --apply to save.");
@@ -262,4 +302,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { blocksToHtml };
+module.exports = { blocksToHtml, bodyIncludesContent };
